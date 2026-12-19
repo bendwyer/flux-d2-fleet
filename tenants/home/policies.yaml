@@ -9,7 +9,7 @@ metadata:
   namespace: flux-system
 spec:
   resources:
-    # Cluster-scoped reads that the built-in view role leaves out by design.
+    # Reads that the built-in view role leaves out by design.
     - apiVersion: rbac.authorization.k8s.io/v1
       kind: ClusterRole
       metadata:
@@ -28,7 +28,7 @@ spec:
           resources: ["apiservices"]
           verbs: ["get", "list", "watch"]
         - apiGroups: ["rbac.authorization.k8s.io"]
-          resources: ["clusterroles", "clusterrolebindings"]
+          resources: ["clusterroles", "clusterrolebindings", "roles", "rolebindings"]
           verbs: ["get", "list", "watch"]
         - apiGroups: ["admissionregistration.k8s.io"]
           resources: ["mutatingwebhookconfigurations", "validatingwebhookconfigurations", "validatingadmissionpolicies", "validatingadmissionpolicybindings"]
