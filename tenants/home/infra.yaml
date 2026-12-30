@@ -106,6 +106,10 @@ spec:
     - component: "alertmanager"
       tag: "latest"
     # o11y visualization
+    # Provides the Grafana CRD that the grafana component needs.
+    - component: "grafana-operator"
+      tag: "latest"
+      createConfigs: "disabled"
     - component: "grafana"
       tag: "latest"
     # o11y collection
