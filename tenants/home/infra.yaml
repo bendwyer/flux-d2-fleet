@@ -80,6 +80,16 @@ spec:
       tag: "latest"
     - component: "coder"
       tag: "latest"
+    # Sandbox API and controller, which OpenShell builds its sandboxes on.
+    - component: "agent-sandbox"
+      tag: "latest"
+      podSecurityLevel: "restricted"
+      createConfigs: "disabled"
+    # Runs coding agents in isolated Kata sandboxes. Trial.
+    - component: "openshell"
+      tag: "latest"
+      podSecurityLevel: "restricted"
+      createConfigs: "disabled"
     - component: "semaphore"
       tag: "latest"
     - component: "argo-workflows"
