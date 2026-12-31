@@ -49,3 +49,38 @@ spec:
         - apiGroups: ["talos.dev"]
           resources: ["serviceaccounts"]
           verbs: ["get", "list", "watch"]
+    # GHCR sometimes serves an older version of a tag for a minute. Applying one would delete
+    # every component added since, so refuse a version published before the current one.
+    - apiVersion: admissionregistration.k8s.io/v1
+      kind: ValidatingAdmissionPolicy
+      metadata:
+        name: flux-artifacts-only-move-forward
+      spec:
+        failurePolicy: Fail
+        matchConstraints:
+          resourceRules:
+            - apiGroups: ["source.toolkit.fluxcd.io"]
+              apiVersions: ["*"]
+              operations: ["UPDATE"]
+              resources: ["ocirepositories/status"]
+        matchConditions:
+          - name: follows-one-of-our-latest-tags
+            expression: >-
+              object.spec.url.startsWith("oci://ghcr.io/bendwyer/d2-") && object.spec.?ref.?tag.orValue("") == "latest"
+        variables:
+          - name: before
+            expression: oldObject.?status.?artifact.?metadata[?"org.opencontainers.image.created"].orValue("")
+          - name: after
+            expression: object.?status.?artifact.?metadata[?"org.opencontainers.image.created"].orValue("")
+        validations:
+          - expression: >-
+              variables.before == "" || variables.after == "" || timestamp(variables.after) >= timestamp(variables.before)
+            messageExpression: >-
+              "The registry returned a version published " + variables.after + ", older than the current one from " + variables.before
+    - apiVersion: admissionregistration.k8s.io/v1
+      kind: ValidatingAdmissionPolicyBinding
+      metadata:
+        name: flux-artifacts-only-move-forward
+      spec:
+        policyName: flux-artifacts-only-move-forward
+        validationActions: ["Deny"]
