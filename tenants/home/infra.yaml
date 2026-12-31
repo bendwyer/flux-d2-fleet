@@ -90,6 +90,10 @@ spec:
       tag: "latest"
       podSecurityLevel: "restricted"
       createConfigs: "disabled"
+    # Starts coding agents in OpenShell sandboxes. Trial.
+    - component: "omnigent"
+      tag: "latest"
+      podSecurityLevel: "restricted"
     - component: "semaphore"
       tag: "latest"
     - component: "argo-workflows"
